@@ -112,6 +112,10 @@ public class AdministradorVista {
         cmbClase.addActionListener(a);
     }
 
+    public void limpiarClases() {
+        cmbClase.removeAllItems();
+    }
+
     public int getClaseSeleccionada() {
         return cmbClase.getSelectedIndex();
     }

@@ -4,6 +4,7 @@ import controlador.AdministradorController;
 import controlador.EstudianteController;
 import controlador.LoginController;
 import modelo.Administrador;
+import modelo.DatosPrueba;
 import modelo.Estudiante;
 import modelo.Usuario;
 import modelo.repositorio.memoria.ClaseRepositorioMemoria;
@@ -30,6 +31,7 @@ public class Aplicacion {
     }
 
     public void iniciar() {
+        DatosPrueba.cargar(usuarios, clases);
         loginController.iniciarVista();
     }
 

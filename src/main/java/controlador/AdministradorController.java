@@ -66,6 +66,7 @@ public class AdministradorController {
     }
 
     private void actualizarClases() {
+        vista.limpiarClases();
         clasesMostradas = clases.listarClases();
         for (Clase c : clasesMostradas) {
             vista.agregarClase(c.toString());
