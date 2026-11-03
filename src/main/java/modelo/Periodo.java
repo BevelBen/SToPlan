@@ -53,7 +53,7 @@ public enum Periodo {
     }
 
     public String etiquetaHorario() {
-        return horaInicio + " " + horaFin;
+        return horaInicio + " - " + horaFin;
     }
 
     @Override
