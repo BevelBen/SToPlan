@@ -160,8 +160,7 @@ public class EstudianteController {
                 continue;
             }
             Franja franja = new Franja(Semana.fechaDelDia(semana, diaDeColumna(columna).getDayOfWeek()), periodoDeFila(fila));
-            Optional<Calificacion> calificacionSupuesta = estudiante.calificacionEn(franja);
-            if (calificacionSupuesta.isPresent()) {
+            if (estudiante.esEditable(franja, hoy)) {
                 estudiante.quitarCalificacion(franja, hoy);
             }
         }
