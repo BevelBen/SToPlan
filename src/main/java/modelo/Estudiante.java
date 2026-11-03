@@ -19,10 +19,16 @@ public class Estudiante extends Usuario {
         this.matricula = generarMatricula();
     }
 
+    public Estudiante(String rut, String nombre, String password, int yearIngreso) {
+        super(rut, nombre, password);
+        this.yearIngreso = yearIngreso;
+        this.matricula = generarMatricula();
+    }
+
     // Matricula
 
     private String generarMatricula() {
-        return rut.limpiarRut() + yearIngreso % 100;
+        return getRut().limpiarRut() + yearIngreso % 100;
     }
 
     // Clases
@@ -97,10 +103,6 @@ public class Estudiante extends Usuario {
         return matricula;
     }
 
-    public List<Clase> getClases() {
-        return List.copyOf(clases);
-    }
-
     // Validaciones ----------------------------------------------------------------------------------------------------
 
     private void validarEditable(Franja franja, LocalDate hoy) {
@@ -115,6 +117,6 @@ public class Estudiante extends Usuario {
 
     @Override
     public String toString() {
-        return "Matrícula: " + matricula + " | Nombre: " + nombre;
+        return "Matrícula: " + matricula + " | Nombre: " + getNombre();
     }
 }

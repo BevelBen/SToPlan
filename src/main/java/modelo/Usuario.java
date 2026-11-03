@@ -6,12 +6,18 @@ import java.util.Objects;
  * Representa un usuario de la aplicación, ya sea un estudiante o un funcionario (administrador).
  */
 public abstract class Usuario {
-    protected final Rut rut;
-    protected final String nombre;
-    protected final String password;
+    private final Rut rut;
+    private final String nombre;
+    private final String password;
 
     public Usuario(Rut rut, String nombre, String password) {
         this.rut = rut;
+        this.nombre = nombre;
+        this.password = password;
+    }
+
+    public Usuario(String rut, String nombre, String password) {
+        this.rut = Rut.generarRut(rut);
         this.nombre = nombre;
         this.password = password;
     }
