@@ -13,7 +13,7 @@ public final class DatosPrueba {
         clases.guardarClase(poo);
 
         Estudiante estudiante1 = new Estudiante("22382508-7", "Benjamin", "1", 2025);
-        Estudiante estudiante2 = new Estudiante("12537221-k", "Matias", "1", 2024);
+        Estudiante estudiante2 = new Estudiante("22318500-2", "Matias", "1", 2024);
         Estudiante estudiante3 = new Estudiante("60506192-3", "Sofia", "1", 2020);
         Estudiante estudiante4 = new Estudiante("29539487-0", "Luis", "1", 2023);
         Estudiante estudiante5 = new Estudiante("25502391-8", "Jose", "1", 2026);
