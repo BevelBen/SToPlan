@@ -103,6 +103,9 @@ public class Estudiante extends Usuario {
         return matricula;
     }
 
+    public Map<Franja, Calificacion> getDisponibilidades() {
+        return disponibilidades;
+    }
     // Validaciones ----------------------------------------------------------------------------------------------------
 
     private void validarEditable(Franja franja, LocalDate hoy) {
