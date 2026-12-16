@@ -1,8 +1,11 @@
 package vista;
 
 import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.ActionListener;
+import java.util.HashMap;
+import java.util.Map;
 
 public class AdministradorVista {
     // encabezado ------------------------------------------------------------------------------------------------------
@@ -11,6 +14,9 @@ public class AdministradorVista {
     private final JButton btnCerrarSesion = new JButton("Cerrar Sesión");
 
     // calcularPeriodos ------------------------------------------------------------------------------------------------
+
+    private final JTabbedPane tabsDias = new JTabbedPane();
+    private final Map<String, DefaultTableModel> modelosDias = new HashMap<>();
 
     // elegirEstudiantes -----------------------------------------------------------------------------------------------
     private final JComboBox<String> cmbClase = new JComboBox<>();
@@ -56,11 +62,53 @@ public class AdministradorVista {
 
         JPanel derecha = new JPanel(new BorderLayout(0, 10));
         derecha.add(btnCalcularPeriodos, BorderLayout.NORTH);
-        derecha.add(new JLabel("Aca se verán los resultados del calculador de periodos."), BorderLayout.CENTER);
+
+        String[] dias = {"LU", "MA", "MI", "JU", "VI", "SA"};
+
+        String[] nombresDias = {"Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"
+        };
+
+        for (int i = 0; i < dias.length; i++) {
+
+            DefaultTableModel modelo = new DefaultTableModel(
+                    new Object[]{"Periodo", "Clasificación", "No pueden asistir"}, 0) {
+                @Override
+                public boolean isCellEditable(int row, int column) {
+                    return false;
+                }
+            };
+
+            modelosDias.put(dias[i], modelo);
+
+            JTable tabla = new JTable(modelo);
+
+            tabla.setRowHeight(35);
+            tabla.getTableHeader().setReorderingAllowed(false);
+
+            JScrollPane scroll = new JScrollPane(tabla);
+
+            tabsDias.addTab(nombresDias[i], scroll);
+        }
+
+        derecha.add(tabsDias, BorderLayout.CENTER);
 
         panel.add(derecha, BorderLayout.CENTER);
 
         return panel;
+    }
+
+    public void agregarResultadoPeriodo(String dia, int periodo, int clasificacion, String estudiantesNoDisponibles) {
+
+        DefaultTableModel modelo = modelosDias.get(dia);
+
+        if (modelo != null) {
+            modelo.addRow(new Object[]{periodo, clasificacion, estudiantesNoDisponibles});
+        }
+    }
+
+    public void limpiarResultados() {
+
+        modelosDias.values().forEach(modelo -> modelo.setRowCount(0));
     }
 
     private JPanel construirEditarEstudiantes() {
