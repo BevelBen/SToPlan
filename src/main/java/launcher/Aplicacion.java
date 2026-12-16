@@ -7,8 +7,8 @@ import modelo.Administrador;
 import modelo.DatosPrueba;
 import modelo.Estudiante;
 import modelo.Usuario;
-import modelo.repositorio.memoria.ClaseRepositorioMemoria;
-import modelo.repositorio.memoria.UsuarioRepositorioMemoria;
+import modelo.repositorio.json.ClaseRepositorioJson;
+import modelo.repositorio.json.UsuarioRepositorioJson;
 import vista.AdministradorVista;
 import vista.EstudianteVista;
 import vista.LoginVista;
@@ -17,21 +17,23 @@ import java.time.Clock;
 
 public class Aplicacion {
     private final LoginVista loginVista;
-    private final UsuarioRepositorioMemoria usuarios;
-    private final ClaseRepositorioMemoria clases;
+    private final UsuarioRepositorioJson usuarios;
+    private final ClaseRepositorioJson clases;
     private final LoginController loginController;
     private final Clock reloj;
 
     public Aplicacion() {
         this.loginVista = new LoginVista();
-        this.usuarios = new UsuarioRepositorioMemoria();
-        this.clases = new ClaseRepositorioMemoria();
-        this.loginController  = new LoginController(loginVista, usuarios, this::iniciarSesion);
+        this.usuarios = new UsuarioRepositorioJson();
+        this.clases = new ClaseRepositorioJson();
+        this.loginController = new LoginController(loginVista, usuarios, this::iniciarSesion);
         this.reloj = Clock.systemDefaultZone();
     }
 
     public void iniciar() {
-        DatosPrueba.cargar(usuarios, clases);
+        if (clases.listarClases().isEmpty() && usuarios.listarEstudiantes().isEmpty()) {
+            DatosPrueba.cargar(usuarios, clases);
+        }
         loginController.iniciarVista();
     }
 
@@ -45,7 +47,7 @@ public class Aplicacion {
 
     private void iniciarSesionEstudiante(Estudiante estudiante) {
         EstudianteVista estudianteVista = new EstudianteVista();
-        new EstudianteController(estudiante, estudianteVista, this::cerrarSesion, reloj).iniciarVista();
+        new EstudianteController(estudiante, estudianteVista, this::cerrarSesion, usuarios::actualizar, reloj).iniciarVista();
     }
 
     private void iniciarSesionAdministrador(Administrador administrador) {
@@ -54,6 +56,7 @@ public class Aplicacion {
     }
 
     private void cerrarSesion() {
+        usuarios.actualizar();
         loginController.mostrarVista();
     }
 }
