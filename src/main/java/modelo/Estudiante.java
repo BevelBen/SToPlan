@@ -73,6 +73,10 @@ public class Estudiante extends Usuario {
         return Optional.ofNullable(horarioLectivo.get(franja.semanal()));
     }
 
+    public Map<FranjaSemanal, Clase> getHorarioLectivo() {
+        return Map.copyOf(horarioLectivo);
+    }
+
     // Disponibilidades
 
     public boolean esEditable(Franja franja, LocalDate hoy) {
@@ -90,6 +94,10 @@ public class Estudiante extends Usuario {
         disponibilidades.remove(franja);
     }
 
+    public void cargarDisponibilidad(Franja franja, Calificacion calificacion) {
+        disponibilidades.put(franja, calificacion);
+    }
+
     public Optional<Calificacion> calificacionEn(Franja franja) {
         if (ocupadoEn(franja)) {
             return Optional.empty();
@@ -97,7 +105,15 @@ public class Estudiante extends Usuario {
         return Optional.ofNullable(disponibilidades.get(franja));
     }
 
+    public Map<Franja, Calificacion> getDisponibilidades() {
+        return Map.copyOf(disponibilidades);
+    }
+
     // Getters y Setters
+
+    public int getYearIngreso() {
+        return yearIngreso;
+    }
 
     public String getMatricula() {
         return matricula;

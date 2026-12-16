@@ -12,20 +12,19 @@ public class EstudianteController {
     private final Estudiante estudiante;
     private final EstudianteVista vista;
     private final Runnable alCerrarSesion;
+    private final Runnable alGuardar;
     private final Clock reloj;
     private LocalDate semana;
 
-    public EstudianteController(Estudiante estudiante, EstudianteVista vista, Runnable alCerrarSesion, Clock reloj) {
+    public EstudianteController(Estudiante estudiante, EstudianteVista vista, Runnable alCerrarSesion, Runnable alGuardar, Clock reloj) {
         this.estudiante = estudiante;
         this.vista = vista;
         this.alCerrarSesion = alCerrarSesion;
+        this.alGuardar = alGuardar;
         this.reloj = reloj;
         this.semana = Semana.inicioSemana(hoy());
     }
 
-    /**
-     * Establece el estado inicial de la vista.
-     */
     public void iniciarVista() {
         vista.mostrarVentana();
         vista.setNombreEstudiante(estudiante.getNombre().toUpperCase());
@@ -33,7 +32,6 @@ public class EstudianteController {
 
         popularCalificador();
 
-        // Listeners
         vista.agregarCerrarSesionListener(e -> cerrarSesion());
         vista.agregarAnteriorSemanaListener(e -> anteriorSemana());
         vista.agregarSiguienteSemanaListener(e -> siguienteSemana());
@@ -45,18 +43,12 @@ public class EstudianteController {
         iniciarTabla();
     }
 
-    /**
-     * Lógica al cerrar la sesión.
-     */
     public void cerrarSesion() {
+        alGuardar.run();
         vista.cerrarVentana();
         alCerrarSesion.run();
     }
 
-    /**
-     * Rescata el día actual en el que se consulta.
-     * @return el día de hoy.
-     */
     private LocalDate hoy() {
         return LocalDate.now(reloj);
     }
@@ -143,6 +135,7 @@ public class EstudianteController {
             }
             estudiante.calificarEn(franja, calificacion, hoy);
         }
+        alGuardar.run();
         vista.limpiarSeleccion();
         refrescarTabla();
     }
@@ -164,6 +157,7 @@ public class EstudianteController {
                 estudiante.quitarCalificacion(franja, hoy);
             }
         }
+        alGuardar.run();
         vista.limpiarSeleccion();
         refrescarTabla();
     }
