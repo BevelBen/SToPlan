@@ -1,0 +1,35 @@
+package modelo.repositorio.memoria;
+
+import modelo.*;
+import modelo.repositorio.UsuarioRepositorio;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+public class UsuarioRepositorioMemoria implements UsuarioRepositorio {
+    private final Map<Rut, Usuario> usuarios = new LinkedHashMap<>();
+
+    @Override
+    public void guardarUsuario(Usuario usuario) {
+        if (usuarios.containsKey(usuario.getRut())) {
+            throw new IllegalStateException("Ya existe un usuario con ese rut.");
+        }
+        usuarios.put(usuario.getRut(), usuario);
+    }
+
+    @Override
+    public Usuario buscarPorRut(Rut rut) {
+        return usuarios.get(rut);
+    }
+
+    @Override
+    public List<Estudiante> listarEstudiantes() {
+        return usuarios.values().stream().filter(u -> u instanceof Estudiante).map(u -> (Estudiante) u).toList();
+    }
+
+    @Override
+    public List<Estudiante> buscarPorClase(Clase clase) {
+        return listarEstudiantes().stream().filter(e -> e.perteneceClase(clase)).toList();
+    }
+}
