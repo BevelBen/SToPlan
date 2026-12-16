@@ -9,6 +9,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class AdministradorController {
     private final Administrador administrador;
@@ -105,16 +106,103 @@ public class AdministradorController {
     private void anteriorSemana() {
         semana = semana.plusWeeks(-1);
         refrescarNavegacion();
+        vista.limpiarResultados();
     }
 
     private void siguienteSemana() {
         semana = semana.plusWeeks(1);
         refrescarNavegacion();
+        vista.limpiarResultados();
     }
 
     private void calcularPeriodos() {
+
         List<Estudiante> estudiantesSeleccionados = getEstudiantesSeleccionados();
-        vista.mostrarMensaje(calculadorPeriodos.calcularPeriodos(estudiantesSeleccionados, semana));
+
+        Map<LocalDate, Map<String, Map<Periodo, Integer>>> periodosPorSemanas = calculadorPeriodos.calcularPeriodos(estudiantesSeleccionados, semana);
+
+        mostrarResultadosSemana(periodosPorSemanas, semana, getEstudiantesSeleccionados());
+    }
+
+    private void mostrarResultadosSemana(Map<LocalDate, Map<String, Map<Periodo, Integer>>> periodosPorSemanas, LocalDate semana, List<Estudiante> estudiantesSeleccionados) {
+        vista.limpiarResultados();
+
+        String[] dias = {DiaSemana.LUNES.getAbreviatura(),
+                DiaSemana.MARTES.getAbreviatura(),
+                DiaSemana.MIERCOLES.getAbreviatura(),
+                DiaSemana.JUEVES.getAbreviatura(),
+                DiaSemana.VIERNES.getAbreviatura(),
+                DiaSemana.SABADO.getAbreviatura()};
+        LocalDate hoy = LocalDate.now();
+
+        for (int i = 0; i < dias.length; i++) {
+
+            String dia = dias[i];
+            LocalDate fechaDia = semana.plusDays(i);
+
+            if (fechaDia.isBefore(hoy)) {
+                continue;
+            }
+            Map<String, Map<Periodo, Integer>> resultadosDia =
+                    periodosPorSemanas.get(semana);
+
+            if (resultadosDia == null) {
+                continue;
+            }
+            Map<Periodo, Integer> periodos = resultadosDia.get(dia);
+
+            if (periodos == null) {
+                continue;
+            }
+            for (Periodo periodo : Periodo.values()) {
+
+                int clasificacion = periodos.getOrDefault(periodo, 0);
+
+                String noDisponibles = obtenerEstudiantesNoDisponibles(estudiantesSeleccionados, fechaDia, periodo);
+
+                vista.agregarResultadoPeriodo(dia, periodo.getNumero(), clasificacion, noDisponibles);
+            }
+        }
+    }
+
+
+    private String obtenerEstudiantesNoDisponibles(List<Estudiante> estudiantes, LocalDate fechaDia, Periodo periodo) {
+
+        List<String> noDisponibles = new ArrayList<>();
+
+        for (Estudiante estudiante : estudiantes) {
+
+            Map<Franja, Calificacion> disponibilidades =
+                    estudiante.getDisponibilidades();
+
+            boolean tieneDisponibilidad = false;
+
+            for (Map.Entry<Franja, Calificacion> entrada :
+                    disponibilidades.entrySet()) {
+
+                Franja franja = entrada.getKey();
+                Calificacion calificacion = entrada.getValue();
+
+                if (franja.fecha().equals(fechaDia)
+                        && franja.periodo() == periodo) {
+
+                    tieneDisponibilidad = true;
+
+                    if (calificacion.getValor() == 1) {
+                        noDisponibles.add(estudiante.getNombre());
+                    }
+
+                    break;
+                }
+            }
+
+            if (!tieneDisponibilidad) {
+                noDisponibles.add(estudiante.getNombre());
+            }
+        }
+
+        return noDisponibles.isEmpty()? "—"
+               : String.join(", ", noDisponibles);
     }
 
     private List<Estudiante> getEstudiantesSeleccionados() {
