@@ -105,10 +105,6 @@ public class Estudiante extends Usuario {
         return Optional.ofNullable(disponibilidades.get(franja));
     }
 
-    public Map<Franja, Calificacion> getDisponibilidades() {
-        return Map.copyOf(disponibilidades);
-    }
-
     // Getters y Setters
 
     public int getYearIngreso() {
@@ -120,8 +116,9 @@ public class Estudiante extends Usuario {
     }
 
     public Map<Franja, Calificacion> getDisponibilidades() {
-        return disponibilidades;
+        return Map.copyOf(disponibilidades);
     }
+
     // Validaciones ----------------------------------------------------------------------------------------------------
 
     private void validarEditable(Franja franja, LocalDate hoy) {
